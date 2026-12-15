@@ -106,7 +106,18 @@ object Graph {
         Vault.restore()
         Vault.reconcileAccount()
         marvyBridge = MarvyBridge()
-        scope.launch(Dispatchers.IO) { runCatching { marvyBridge.start(NanoHttpdTimeout, false) } }
+        scope.launch(Dispatchers.IO) {
+            repeat(5) { attempt ->
+                try {
+                    marvyBridge.start(NanoHttpdTimeout, false)
+                    android.util.Log.i("MarvyBridge", "Started on 127.0.0.1:${app.ocmobile.marvy.MarvyBridge.PORT}")
+                    return@launch
+                } catch (e: Exception) {
+                    android.util.Log.e("MarvyBridge", "Start attempt ${attempt + 1}/5 failed", e)
+                    if (attempt < 4) delay(1_000)
+                }
+            }
+        }
         scope.launch(Dispatchers.IO) { while (true) { Vault.save(); Vault.reconcileAccount(); delay(30_000) } }
     }
 }
