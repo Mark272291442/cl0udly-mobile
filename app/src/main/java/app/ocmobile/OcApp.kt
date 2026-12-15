@@ -106,16 +106,24 @@ object Graph {
         Vault.restore()
         Vault.reconcileAccount()
         marvyBridge = MarvyBridge()
+        // Keep the loopback bridge available while Cl0udly is running. If NanoHTTPD
+        // exits unexpectedly, retry instead of requiring the user to force-stop the app.
         scope.launch(Dispatchers.IO) {
-            repeat(5) { attempt ->
-                try {
-                    marvyBridge.start(NanoHttpdTimeout, false)
-                    android.util.Log.i("MarvyBridge", "Started on 127.0.0.1:${MarvyBridge.PORT}")
-                    return@launch
-                } catch (e: Exception) {
-                    android.util.Log.e("MarvyBridge", "Start attempt ${attempt + 1}/5 failed", e)
-                    if (attempt < 4) delay(1_000)
+            var failures = 0
+            while (true) {
+                if (!marvyBridge.isAlive) {
+                    try {
+                        marvyBridge.start(NanoHttpdTimeout, false)
+                        failures = 0
+                        android.util.Log.i("MarvyBridge", "Started on 127.0.0.1:${MarvyBridge.PORT}")
+                    } catch (e: Exception) {
+                        failures++
+                        android.util.Log.e("MarvyBridge", "Start attempt failed (count=$failures)", e)
+                        delay(if (failures < 5) 1_000 else 5_000)
+                        continue
+                    }
                 }
+                delay(5_000)
             }
         }
         scope.launch(Dispatchers.IO) { while (true) { Vault.save(); Vault.reconcileAccount(); delay(30_000) } }
