@@ -38,6 +38,9 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
         Graph.prefs.marvySessionId = ""
     }
 
+    @Volatile private var failedPairs = 0
+    @Volatile private var blockedUntil = 0L
+
     override fun serve(session: IHTTPSession): Response {
         if (session.method == Method.OPTIONS) return response(Response.Status.METHOD_NOT_ALLOWED, error("method_not_allowed"))
         return try {
@@ -61,6 +64,8 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
     }
 
     private fun pair(session: IHTTPSession): Response {
+        val now = System.currentTimeMillis()
+        if (now < blockedUntil) return response(Response.Status.TOO_MANY_REQUESTS, error("pair_rate_limited"))
         val body = readBody(session)
         val code = runCatching { json.parseToJsonElement(body).let { (it as kotlinx.serialization.json.JsonObject)["code"]?.toString()?.trim('"') } }.getOrNull()
             ?: return response(Response.Status.BAD_REQUEST, error("invalid_request"))
@@ -70,12 +75,16 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
             System.currentTimeMillis() <= prefs.marvyPairExpiresAt &&
             MessageDigest.isEqual(expected.toByteArray(), code.toByteArray())
         if (!valid) {
-            if (System.currentTimeMillis() > prefs.marvyPairExpiresAt) {
+            failedPairs++
+            if (failedPairs >= 5) { blockedUntil = now + 60_000L; failedPairs = 0 }
+            if (now > prefs.marvyPairExpiresAt) {
                 prefs.marvyPairCode = ""
                 prefs.marvyPairExpiresAt = 0L
             }
             return response(Response.Status.UNAUTHORIZED, error("pair_code_invalid_or_expired"))
         }
+        failedPairs = 0
+        blockedUntil = 0L
         prefs.marvyPairCode = ""
         prefs.marvyPairExpiresAt = 0L
         val tokenBytes = ByteArray(32).also(random::nextBytes)
