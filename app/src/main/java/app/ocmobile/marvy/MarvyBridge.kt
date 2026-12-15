@@ -7,6 +7,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -112,7 +113,7 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
         val body = readBody(session)
         val request = runCatching { json.parseToJsonElement(body) as? JsonObject }.getOrNull()
             ?: return response(Response.Status.BAD_REQUEST, error("invalid_request"))
-        val message = request["message"]?.toString()?.trim('"')?.trim().orEmpty()
+        val message = (request["message"] as? JsonPrimitive)?.content?.trim().orEmpty()
         val context = request["context"]?.toString()?.take(3_500) ?: "{}"
         if (message.isBlank() || message.length > 2_500) {
             return response(Response.Status.BAD_REQUEST, error("message_invalid_or_too_long"))
