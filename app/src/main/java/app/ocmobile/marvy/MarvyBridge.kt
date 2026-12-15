@@ -65,7 +65,7 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
 
     private fun pair(session: IHTTPSession): Response {
         val now = System.currentTimeMillis()
-        if (now < blockedUntil) return response(Response.Status.TOO_MANY_REQUESTS, error("pair_rate_limited"))
+        if (now < blockedUntil) return response(Response.Status.SERVICE_UNAVAILABLE, error("pair_rate_limited"))
         val body = readBody(session)
         val code = runCatching { json.parseToJsonElement(body).let { (it as kotlinx.serialization.json.JsonObject)["code"]?.toString()?.trim('"') } }.getOrNull()
             ?: return response(Response.Status.BAD_REQUEST, error("invalid_request"))
