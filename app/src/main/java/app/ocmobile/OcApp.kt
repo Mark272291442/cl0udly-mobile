@@ -110,7 +110,7 @@ object Graph {
             repeat(5) { attempt ->
                 try {
                     marvyBridge.start(NanoHttpdTimeout, false)
-                    android.util.Log.i("MarvyBridge", "Started on 127.0.0.1:${app.ocmobile.marvy.MarvyBridge.PORT}")
+                    android.util.Log.i("MarvyBridge", "Started on 127.0.0.1:${MarvyBridge.PORT}")
                     return@launch
                 } catch (e: Exception) {
                     android.util.Log.e("MarvyBridge", "Start attempt ${attempt + 1}/5 failed", e)
