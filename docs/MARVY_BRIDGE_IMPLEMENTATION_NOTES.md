@@ -25,7 +25,7 @@ This document records source-verified integration points for the separate Marvy-
 9. Minecraft actions must later use a versioned allow-listed JSON action schema, with strict local validation and bounded movement/combat/build limits. Model output is untrusted input.
 10. Use structured errors for server-not-running, model-not-selected, provider-auth-required, rate-limited, unsupported-model, invalid-token, and incompatible-version states.
 
-## Proposed protocol (v1)
+## Implemented in this branch (first bridge milestone)\n\n- [x] Separate package ID and app label for the fork.\n- [x] Add an embedded HTTP listener bound to `127.0.0.1:4097`.\n- [x] Add one-time six-digit pairing codes with a two-minute expiry and failed-attempt cooldown.\n- [x] Exchange the code for a 256-bit bearer token; store it only in Cl0udly's private preferences.\n- [x] Add bearer-authenticated status and revoke endpoints.\n- [x] Add a Settings entry that displays/copies the pairing code and can revoke pairing.\n- [ ] Build and unit-test this exact revision in CI; the run is pending.\n- [ ] Implement prompt/session proxying and the Marvy-side Fabric client.\n\nThis is pairing/status only. Minecraft chat, model inference through the bridge, and in-game actions are not wired yet.\n\n## Proposed protocol (v1)
 
 - `GET /marvy/v1/status`: bridge version, OpenCode readiness, selected model identifier, and model revision. Never include credentials.
 - `POST /marvy/v1/pair`: exchange the one-time code for the bridge bearer token.
