@@ -25,8 +25,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import app.ocmobile.data.Vault
+import app.ocmobile.marvy.MarvyBridge
 
-class OcApp : Application() {
+private const val NanoHttpdTimeout = 5_000\n\nclass OcApp : Application() {
     @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
     override fun onCreate() {
         // our own toolbar over selected text (Copy / Select all / Reply / Read aloud), via LocalTextToolbar
@@ -56,6 +57,7 @@ object Graph {
     lateinit var usage: UsageTracker
     lateinit var catalog: Catalog
     lateinit var ocUpdater: OcUpdater
+    lateinit var marvyBridge: MarvyBridge
 
     fun init(a: Application) {
         app = a
@@ -101,6 +103,8 @@ object Graph {
         Brain.install()
         Vault.restore()
         Vault.reconcileAccount()
+        marvyBridge = MarvyBridge()
+        scope.launch(Dispatchers.IO) { runCatching { marvyBridge.start(NanoHttpdTimeout, false) } }
         scope.launch(Dispatchers.IO) { while (true) { Vault.save(); Vault.reconcileAccount(); delay(30_000) } }
     }
 }
