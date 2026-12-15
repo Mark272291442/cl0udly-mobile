@@ -149,7 +149,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
                 SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
                 SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
-                SettingsRow("Minecraft · Marvy", subtitle = if (prefs.marvyBearerToken.isNotBlank()) "Paired · loopback only" else "Pair your Minecraft companion", icon = Ic.Gamepad2, onClick = { marvyCode = Graph.marvyBridge.issuePairCode(); dialog = "marvyPair" })
+                SettingsRow("Minecraft · Marvy", subtitle = if (prefs.marvyBearerToken.isNotBlank()) "Paired · loopback only" else "Pair your Minecraft companion", icon = Ic.Bot, onClick = { marvyCode = Graph.marvyBridge.issuePairCode(); dialog = "marvyPair" })
                 SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
