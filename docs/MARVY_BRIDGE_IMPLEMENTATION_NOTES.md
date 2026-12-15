@@ -32,11 +32,14 @@ This document records source-verified integration points for the separate Marvy-
 - [x] Add one-time six-digit pairing codes with a two-minute expiry and failed-attempt cooldown.
 - [x] Exchange the code for a 256-bit bearer token; store it only in Cl0udly's private preferences.
 - [x] Add bearer-authenticated status and revoke endpoints.
+- [x] Add bounded chat-only inference endpoint using Cl0udly's selected default model.
+- [x] Create a dedicated Marvy OpenCode session with wildcard-deny tool permissions and the read-only `plan` agent.
+- [x] Return assistant text only; no model-provided Minecraft actions are executed.
 - [x] Add a Settings entry that displays/copies the pairing code and can revoke pairing.
 - [ ] Build and unit-test this exact revision in CI; the run is pending.
 - [ ] Implement prompt/session proxying and the Marvy-side Fabric client.
 
-This is pairing/status only. Minecraft chat, model inference through the bridge, and in-game actions are not wired yet.
+The first chat inference path is implemented but still awaiting CI and device validation. Minecraft chat replies are text-only; no movement, combat, mining, crafting, or building actions are wired or permitted.
 
 ## Proposed protocol (v1)
 
