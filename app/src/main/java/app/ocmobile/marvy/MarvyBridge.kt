@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
     companion object {
-        const val PORT = 4097
+        val PORT = if (app.ocmobile.BuildConfig.DEBUG) 4297 else 4097
         private const val PAIR_TTL_MS = 120_000L
         private const val MAX_BODY = 8_192
         private val json = Json { ignoreUnknownKeys = true }
