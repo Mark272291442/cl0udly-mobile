@@ -37,8 +37,9 @@ The protocol and port are provisional until implemented and tested. A suggested 
 
 ## Validation still required
 
-- Add the fork-specific application ID and distinct app label.
-- Implement pairing UI, token lifecycle, loopback HTTP server, and protocol handlers.
+- [x] Add the fork-specific application ID (`app.ocmobile.marvy`) and distinct app label.
+- [x] Add a fork-specific GitHub Actions workflow for unit tests and a debug APK artifact.
+- [ ] Implement pairing UI, token lifecycle, loopback HTTP server, and protocol handlers.
 - Implement a Marvy-side HTTP/SSE client in the Fabric mod.
 - Add unit tests for pairing expiry/replay/rate limiting, authentication, model resolution, body limits, and action-schema validation.
 - Build both projects in CI and test on a physical Android 16 device with both apps installed. CI success alone does not establish Android process/loopback compatibility.
