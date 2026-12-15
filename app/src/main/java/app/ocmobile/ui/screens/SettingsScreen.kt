@@ -220,7 +220,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                     Graph.marvyBridge.revokePairing(); marvyCode = ""; dialog = null
                 }, danger = true)
             }
-            Txt("Bridge: 127.0.0.1:4097 · No API keys are shared.", Modifier.padding(top = 14.dp), size = 13.sp, color = c.textDim)
+            Txt("Bridge: 127.0.0.1:${app.ocmobile.marvy.MarvyBridge.PORT} · No API keys are shared.", Modifier.padding(top = 14.dp), size = 13.sp, color = c.textDim)
         }
     }
     if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
