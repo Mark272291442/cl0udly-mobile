@@ -13,6 +13,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Local-only pairing/status/chat bridge. Minecraft receives chat-only inference; OpenCode tools are denied.
@@ -43,6 +44,7 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
         Graph.prefs.marvySessionId = ""
     }
 
+    private val chatInProgress = AtomicBoolean(false)
     @Volatile private var failedPairs = 0
     @Volatile private var blockedUntil = 0L
 
@@ -110,6 +112,10 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
 
 
     private fun chat(session: IHTTPSession): Response {
+        if (!chatInProgress.compareAndSet(false, true)) {
+            return response(Response.Status.SERVICE_UNAVAILABLE, error("chat_busy"))
+        }
+        return try {
         val body = readBody(session)
         val request = runCatching { json.parseToJsonElement(body) as? JsonObject }.getOrNull()
             ?: return response(Response.Status.BAD_REQUEST, error("invalid_request"))
@@ -194,6 +200,9 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
                 else -> "inference_failed"
             }
             response(Response.Status.SERVICE_UNAVAILABLE, error(code))
+        }
+        } finally {
+            chatInProgress.set(false)
         }
     }
 
