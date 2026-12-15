@@ -338,5 +338,11 @@ class Prefs(ctx: Context) {
     fun setDir(deviceId: String, dir: String) { sp.edit().putString("dir_$deviceId", dir).apply() }
     fun getDir(deviceId: String): String? = sp.getString("dir_$deviceId", null)
 
+    // Marvy bridge credentials are app-private and never exposed to the Minecraft client.
+    var marvyPairCode by str("marvy_pair_code", "")
+    var marvyPairExpiresAt by lng("marvy_pair_expires_at", 0L)
+    var marvyBearerToken by str("marvy_bearer_token", "")
+    var marvySessionId by str("marvy_session_id", "")
+
     val hasModel get() = providerId.isNotBlank() && modelId.isNotBlank()
 }
