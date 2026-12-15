@@ -2,8 +2,6 @@ package app.ocmobile.marvy
 
 import app.ocmobile.Graph
 import fi.iki.elonen.NanoHTTPD
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -104,9 +102,7 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
         val provider = modelParts.getOrNull(0)?.takeIf { it.isNotBlank() } ?: prefs.providerId
         val model = modelParts.getOrNull(1)?.takeIf { it.isNotBlank() } ?: prefs.modelId
         val variant = modelParts.getOrNull(2)?.takeIf { it.isNotBlank() } ?: prefs.variant
-        val ready = runCatching {
-            runBlocking(Dispatchers.IO) { withTimeoutHealth() }
-        }.getOrNull() == true
+        val ready = Graph.runtime.state.value is app.ocmobile.runtime.RuntimeState.Running
         val body = buildJsonObject {
             put("bridge_version", 1)
             put("opencode_ready", ready)
@@ -119,9 +115,6 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
         }
         return response(Response.Status.OK, body.toString())
     }
-
-    private suspend fun withTimeoutHealth(): Boolean =
-        kotlinx.coroutines.withTimeout(2_500) { Graph.api.healthVersion() != null }
 
     private fun authorized(session: IHTTPSession): Boolean {
         val token = Graph.prefs.marvyBearerToken
