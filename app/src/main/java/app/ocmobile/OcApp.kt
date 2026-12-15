@@ -27,7 +27,9 @@ import kotlinx.coroutines.launch
 import app.ocmobile.data.Vault
 import app.ocmobile.marvy.MarvyBridge
 
-private const val NanoHttpdTimeout = 5_000\n\nclass OcApp : Application() {
+private const val NanoHttpdTimeout = 5_000
+
+class OcApp : Application() {
     @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
     override fun onCreate() {
         // our own toolbar over selected text (Copy / Select all / Reply / Read aloud), via LocalTextToolbar
