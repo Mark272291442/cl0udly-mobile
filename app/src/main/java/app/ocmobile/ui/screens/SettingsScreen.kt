@@ -82,6 +82,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     var dialog by remember { mutableStateOf<String?>(null) }
     var modelSheet by remember { mutableStateOf(false) }
     var iconSheet by remember { mutableStateOf(false) }
+    var marvyCode by remember { mutableStateOf("") }
     val hasGo = providers.any { it.id == "opencode-go" }
     val modelLabel = Graph.catalog.selectedLabel()
     val serverText = when (rt) {
@@ -148,6 +149,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Permissions", subtitle = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")[prefs.permissionMode], icon = Ic.Shield, onClick = { nav.push(Route.PermissionsCfg) })
                 SettingsRow("Phone tools", subtitle = if (prefs.phoneTools) "OpenCode can act on this phone" else "Off", icon = Ic.Phone, onClick = { nav.push(Route.PhoneTools) })
                 SettingsRow("Connectors", subtitle = "MCP servers", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
+                SettingsRow("Minecraft · Marvy", subtitle = if (prefs.marvyBearerToken.isNotBlank()) "Paired · loopback only" else "Pair your Minecraft companion", icon = Ic.Gamepad2, onClick = { marvyCode = Graph.marvyBridge.issuePairCode(); dialog = "marvyPair" })
                 SettingsRow("OpenCode", subtitle = serverText, icon = Ic.Terminal, onClick = { nav.push(Route.OcSettings) })
                 // the language opens in its own small window: three choices, the current one ticked
                 var lang by remember { mutableStateOf(prefs.language) }
@@ -205,6 +207,22 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     }
 
     if (dialog == "bug") BugDialog { dialog = null }
+    if (dialog == "marvyPair") OcDialog("Pair Minecraft with Marvy", { dialog = null }, confirmText = "Done", onConfirm = { dialog = null }) {
+        Column {
+            Txt("Enter this one-time code in the Marvy section of your Minecraft Mod Menu. It expires in 2 minutes.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+            Txt(marvyCode, Modifier.padding(vertical = 18.dp).fillMaxWidth(), size = 30.sp, weight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                app.ocmobile.ui.components.SmallButton("Copy code", {
+                    ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("Marvy pairing code", marvyCode))
+                    Graph.chats.toasts.tryEmit("Pairing code copied")
+                }, filled = true)
+                app.ocmobile.ui.components.SmallButton("Revoke pairing", {
+                    Graph.marvyBridge.revokePairing(); marvyCode = ""; dialog = null
+                }, danger = true)
+            }
+            Txt("Bridge: 127.0.0.1:4097 · No API keys are shared.", Modifier.padding(top = 14.dp), size = 13.sp, color = c.textDim)
+        }
+    }
     if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
     when (dialog) {
         "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
