@@ -61,6 +61,7 @@ class MarvyBridge : NanoHTTPD("127.0.0.1", PORT) {
         }
     }
 
+    @Synchronized
     private fun pair(session: IHTTPSession): Response {
         val now = System.currentTimeMillis()
         if (now < blockedUntil) return response(Response.Status.SERVICE_UNAVAILABLE, error("pair_rate_limited"))
